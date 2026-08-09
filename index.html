@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ماسح نماذج الشارت</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:700px;margin:auto;padding:18px}
+h1{font-size:25px;margin:5px 0}
+p{color:#9eabc2}
+.card{background:#111c2d;border:1px solid #293b58;border-radius:18px;padding:18px;margin:15px 0}
+.upload{display:block;text-align:center;padding:35px 10px;border:2px dashed #42618e;border-radius:15px;cursor:pointer;color:#b9c9e5}
+.upload input{display:none}
+img{width:100%;max-height:400px;object-fit:contain;border-radius:12px;margin-top:15px}
+.hidden{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+input,select,button{width:100%;padding:13px;border-radius:11px;font-size:15px}
+input,select{background:#091321;border:1px solid #354965;color:white}
+button{margin-top:12px;background:#3978ff;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.4}
+.result{text-align:center}
+.signal{font-size:30px;font-weight:bold;padding:18px;border-radius:14px;background:#192941;margin:15px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#0a1423;padding:14px;border-radius:12px}
+.box small{display:block;color:#8fa0ba;margin-bottom:7px}
+.box strong{font-size:18px}
+.patterns{display:flex;flex-wrap:wrap;gap:8px}
+.patterns span{background:#1b2a42;padding:9px;border-radius:9px}
+.warning{font-size:12px;line-height:1.7;color:#9eabc2}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="card">
+<h1>📊 ماسح نماذج الشارت</h1>
+<p>ارفع صورة الشارت لتحليل النموذج</p>
+</div>
+
+<div class="card">
+<h2>📷 صورة الشارت</h2>
+
+<label class="upload">
+<input type="file" id="image" accept="image/*">
+اضغط هنا لاختيار صورة الشارت
+</label>
+
+<img id="preview" class="hidden">
+
+<div class="row">
+<input id="pair" placeholder="الزوج مثل EUR/USD">
+
+<select id="tf">
+<option>1 دقيقة</option>
+<option>5 دقائق</option>
+<option>15 دقيقة</option>
+<option>1 ساعة</option>
+<option>4 ساعات</option>
+<option>يومي</option>
+</select>
+</div>
+
+<button id="analyze" disabled>🔎 تحليل النموذج</button>
+</div>
+
+<div id="result" class="card hidden result">
+
+<h2>📈 نتيجة التحليل</h2>
+
+<div id="signal" class="signal">انتظار</div>
+
+<div class="grid">
+
+<div class="box">
+<small>النموذج</small>
+<strong id="pattern">—</strong>
+</div>
+
+<div class="box">
+<small>الاتجاه</small>
+<strong id="direction">—</strong>
+</div>
+
+<div class="box">
+<small>القرار</small>
+<strong id="decision">—</strong>
+</div>
+
+<div class="box">
+<small>درجة التحليل</small>
+<strong id="confidence">—</strong>
+</div>
+
+</div>
+
+<div class="card">
+<strong>📌 ملاحظة التحليل</strong>
+<p id="note"></p>
+</div>
+
+<p class="warning">
+⚠️ هذه النسخة واجهة تجريبية تعليمية. لا يوجد نموذج يستطيع ضمان ربح الصفقات، ولا يتم تنفيذ أي صفقة تلقائيًا.
+</p>
+
+</div>
+
+<div class="card">
+<h2>النماذج المدعومة</h2>
+
+<div class="patterns">
+<span>رأس وكتفين</span>
+<span>قمة مزدوجة</span>
+<span>قاع مزدوج</span>
+<span>مثلث</span>
+<span>وتد</span>
+<span>علم</span>
+<span>مستطيل</span>
+<span>قناة</span>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const image=document.getElementById("image");
+const preview=document.getElementById("preview");
+const analyze=document.getElementById("analyze");
+const result=document.getElementById("result");
+
+image.addEventListener("change",function(){
+
+if(!this.files.length)return;
+
+preview.src=URL.createObjectURL(this.files[0]);
+preview.classList.remove("hidden");
+analyze.disabled=false;
+
+});
+
+analyze.addEventListener("click",function(){
+
+const patterns=[
+"مثلث",
+"قمة مزدوجة",
+"قاع مزدوج",
+"رأس وكتفين",
+"وتد",
+"علم",
+"مستطيل",
+"قناة"
+];
+
+const file=image.files[0];
+
+let seed=0;
+
+for(let c of file.name)
+seed+=c.charCodeAt(0);
+
+let pattern=patterns[seed%patterns.length];
+
+let type=seed%3;
+
+let direction=
+type===0?"صاعد":
+type===1?"هابط":
+"جانبي";
+
+let decision=
+type===0?"CALL":
+type===1?"PUT":
+"انتظار";
+
+let confidence=55+(seed%31);
+
+document.getElementById("pattern").textContent=pattern;
+document.getElementById("direction").textContent=direction;
+document.getElementById("decision").textContent=decision;
+document.getElementById("confidence").textContent=confidence+"%";
+
+document.getElementById("signal").textContent=decision;
+
+document.getElementById("note").textContent=
+"هذه نتيجة تجريبية لواجهة الموقع. التحليل الحقيقي يحتاج ربط الموقع ببيانات الشموع ومحرك رؤية وتحليل نماذج فعلي.";
+
+result.classList.remove("hidden");
+
+});
+
+</script>
+
+</body>
+</html>
